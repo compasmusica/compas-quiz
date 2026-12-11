@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1366">
+<title>Compás Quiz</title>
+<style>
+:root{--ink:#1d1440;--mut:#6b6490;--line:#e3def5;--acc:#ffc928;--bg1:#2a1366;--bg2:#6a2fc0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+.wrap.wide{max-width:980px}
+.center{text-align:center}
+h1,h2{margin:.2em 0}
+.logo{text-align:center;margin:18px 0 14px;font-size:46px}
+.logo h1{font-size:34px;letter-spacing:-.5px}
+.logo p{font-size:15px;margin:0;opacity:.85}
+.card{background:#fff;color:var(--ink);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 6px 24px rgba(10,0,40,.25)}
+.card p{line-height:1.45}
+.lbl{display:block;font-weight:700;font-size:13px;margin:10px 0 6px;color:var(--mut)}
+.inp{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;color:var(--ink);background:#fff}
+.inp:focus{outline:none;border-color:#7b45d6}
+textarea.inp{resize:vertical;min-height:64px}
+.inp.big{font-size:30px;text-align:center;letter-spacing:6px;font-weight:800}
+.btn{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:12px 18px;background:#efe9ff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);display:inline-block}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.pri{background:var(--acc)}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.sm{font-size:14px;padding:8px 12px}
+.btn.big{font-size:22px;padding:16px 34px}
+.btn.block{display:block;width:100%;margin-top:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;opacity:.9;margin:14px auto;display:block;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.row.center{justify-content:center}
+.sp{flex:1}
+.badge{display:inline-block;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.16)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;font-weight:800;font-size:14px}
+.saved{font-size:13px;opacity:.85}
+.hint{font-size:13px;color:var(--mut)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700}
+pre{background:#f4f0ff;color:var(--ink);padding:10px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
+
+/* quizzes del profe */
+.qc h3{margin:0 0 2px;font-size:19px}
+.qc .meta{color:var(--mut);font-size:13px;margin-bottom:10px}
+.banner{background:var(--acc);color:var(--ink);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:700}
+
+/* editor */
+.qhead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.ic{border:0;background:#efe9ff;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer;color:var(--ink)}
+.ic:disabled{opacity:.35}
+.imgbox img{max-width:100%;max-height:200px;border-radius:10px;display:block;margin:8px 0}
+.oe{display:flex;gap:8px;align-items:center;margin:8px 0}
+.radio{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;color:#fff;cursor:pointer}
+.radio input{accent-color:#fff;width:20px;height:20px;margin:0}
+.radio .shp{width:20px;height:20px;display:block}
+.radio .shp svg{width:100%;height:100%}
+select.sel{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.o0{background:#e21b3c}.o1{background:#1368ce}.o2{background:#c68a00}.o3{background:#26890c}
+
+/* juego */
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cd{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:28px;font-weight:900}
+.cd.sm{width:48px;height:48px;font-size:22px}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--acc)}
+.qtext{font-size:clamp(22px,4vw,40px);font-weight:900;text-align:center;margin:16px 0;line-height:1.2;overflow-wrap:anywhere}
+.qtext.sm{font-size:20px}
+.qimg{display:block;max-width:100%;max-height:34vh;margin:0 auto;border-radius:12px;background:#fff}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.opt{display:flex;align-items:center;gap:10px;min-height:84px;padding:12px;border:0;border-radius:14px;color:#fff;font:inherit;font-weight:800;font-size:18px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer;overflow-wrap:anywhere}
+.opt:active{transform:translateY(2px)}
+.opt .shp{flex:none;width:30px;height:30px;display:block}
+.opt .shp svg{width:100%;height:100%}
+.opt .cnt{margin-left:auto;background:rgba(0,0,0,.28);border-radius:99px;padding:2px 12px;font-size:20px}
+.opts.host .opt{min-height:110px;font-size:clamp(18px,3vw,30px);cursor:default}
+.opt.dim{opacity:.28}
+.opt.ok{outline:5px solid #fff}
+.pin{font-size:clamp(48px,12vw,96px);font-weight:900;letter-spacing:.08em;background:#fff;color:var(--ink);display:inline-block;padding:4px 28px;border-radius:18px;margin:6px 0}
+.joinurl{font-size:clamp(16px,3vw,24px);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.chip{font:inherit;font-weight:800;background:#fff;color:var(--ink);border:0;border-radius:99px;padding:8px 14px;cursor:pointer}
+.lb{background:#fff;color:var(--ink);border-radius:16px;overflow:hidden;margin:12px 0}
+.lb div{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;align-items:center}
+.lb div:last-child{border-bottom:0}
+.lb .n{width:30px;color:var(--mut)}
+.lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .d{color:#1e9e5a;font-size:13px}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:24px 0}
+.pod .col{width:30%;max-width:200px;text-align:center}
+.pod .nm{font-weight:900;margin-bottom:6px;overflow-wrap:anywhere}
+.pod .blk{border-radius:12px 12px 0 0;background:#fff;color:var(--ink);padding:10px 4px;font-weight:900;font-size:22px}
+.pod .blk small{display:block;font-size:14px;color:var(--mut)}
+.p1 .blk{height:190px;background:var(--acc)}
+.p2 .blk{height:140px}
+.p3 .blk{height:105px}
+.resbox{border-radius:22px;padding:28px 18px;margin-top:30px;text-align:center}
+.resbox.good{background:#1e9e5a}
+.resbox.bad{background:#d93a3a}
+.resbox.none{background:#4f3a9a}
+.resbox .em{font-size:64px}
+.resbox .pts{font-size:56px;font-weight:900}
+.resbox .score{margin-top:16px;font-weight:800;opacity:.95}
+.em{font-size:64px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:#1d1440;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:50;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){.opt{font-size:16px;min-height:76px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script type="module">
+/* =====================================================================
+   COMPÁS QUIZ — un juego de preguntas tipo Kahoot, tuyo y gratis.
+
+   CONFIGURACIÓN (para que los niños jueguen desde sus celulares):
+   Pega aquí la misma configuración de Firebase que usas en Compás.
+   Si lo dejas vacío, la app funciona en "modo prueba" (solo en tu
+   navegador, para probar abriendo dos pestañas).
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBUo8pJkCdRDR4AKs_SK949eBexdW0a-j4",
+  authDomain: "compas-quiz.firebaseapp.com",
+  projectId: "compas-quiz",
+  storageBucket: "compas-quiz.firebasestorage.app",
+  messagingSenderId: "976771546003",
+  appId: "1:976771546003:web:ec8bf38f2cbc1449d8c666"
+};
+const GAMES = "quizGames";   // colección de Firestore que usa este juego
+
+/* ================= utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const mk = get => ({
+  get(k, d) { try { const v = get().getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { get().setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+});
+const LS = mk(() => localStorage), SS = mk(() => sessionStorage);
+const toMs = v => v && typeof v.toMillis === "function" ? v.toMillis() : (typeof v === "number" ? v : 0);
+const sortPlayers = ps => [...ps].sort((a, b) => (b.score || 0) - (a.score || 0) || String(a.name).localeCompare(String(b.name)));
+const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "quiz";
+
+let toastT;
+function toast(m) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = m; t.className = "show";
+  clearTimeout(toastT); toastT = setTimeout(() => { t.className = ""; }, 3000);
+}
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+}
+function fileToDataURL(file, max = 800) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = rej;
+    r.onload = () => {
+      const im = new Image();
+      im.onerror = rej;
+      im.onload = () => {
+        const s = Math.min(1, max / Math.max(im.width, im.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        const x = c.getContext("2d");
+        x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", .78));
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+const SHAPES = [
+  '<svg viewBox="0 0 24 24"><path d="M12 3 22 20H2z" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor"/></svg>'
+];
+const shape = k => `<i class="shp">${SHAPES[k % 4]}</i>`;
+
+/* ================= backend: modo prueba local ================= */
+function localBackend() {
+  const KEY = "cq_local_games";
+  const listeners = new Set();
+  const read = () => LS.get(KEY, {});
+  const write = o => { LS.set(KEY, o); queueMicrotask(() => listeners.forEach(f => f())); };
+  window.addEventListener("storage", e => { if (e.key === KEY) listeners.forEach(f => f()); });
+  const sub = f => { listeners.add(f); return () => listeners.delete(f); };
+  const watch = (pick, cb) => {
+    let last;
+    const f = () => { const d = pick(read()); const s = JSON.stringify(d); if (s === last) return; last = s; cb(d); };
+    f(); return sub(f);
+  };
+  return {
+    mode: "local",
+    now: () => Date.now(),
+    async getGame(pin) { const g = read()[pin]; return g ? g.game : null; },
+    async createGame(pin, data) { const o = read(); o[pin] = { game: data, players: {} }; write(o); },
+    async updateGame(pin, patch) { const o = read(); if (!o[pin]) return; Object.assign(o[pin].game, patch); write(o); },
+    watchGame(pin, cb) { return watch(o => o[pin] ? o[pin].game : null, cb); },
+    async setPlayer(pin, id, data) { const o = read(); if (!o[pin]) throw new Error("nogame"); o[pin].players[id] = data; write(o); },
+    async updatePlayer(pin, id, patch) { const o = read(); const p = o[pin] && o[pin].players[id]; if (!p) return; Object.assign(p, patch); write(o); },
+    async batchPlayers(pin, map) {
+      const o = read(); if (!o[pin]) return;
+      for (const [id, patch] of Object.entries(map)) { const p = o[pin].players[id]; if (p) Object.assign(p, patch); }
+      write(o);
+    },
+    async removePlayer(pin, id) { const o = read(); if (o[pin]) { delete o[pin].players[id]; write(o); } },
+    watchPlayers(pin, cb) { return watch(o => o[pin] ? Object.entries(o[pin].players).map(([id, p]) => ({ id, ...p })) : [], cb); },
+    async deleteGame(pin) { const o = read(); delete o[pin]; write(o); }
+  };
+}
+
+/* ================= backend: Firebase (Firestore) ================= */
+async function firebaseBackend(cfg) {
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [appM, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js")]);
+  const app = appM.initializeApp(cfg, "compas-quiz");
+  const db = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  const gref = pin => fs.doc(db, GAMES, pin);
+  const pcol = pin => fs.collection(db, GAMES, pin, "players");
+  const pref = (pin, id) => fs.doc(db, GAMES, pin, "players", id);
+  const opt = { serverTimestamps: "estimate" };
+  return {
+    mode: "firebase",
+    now: () => fs.serverTimestamp(),
+    async getGame(pin) { const s = await fs.getDoc(gref(pin)); return s.exists() ? s.data(opt) : null; },
+    createGame: (pin, d) => fs.setDoc(gref(pin), d),
+    updateGame: (pin, p) => fs.updateDoc(gref(pin), p),
+    watchGame(pin, cb) { return fs.onSnapshot(gref(pin), s => cb(s.exists() ? s.data(opt) : null), e => console.error(e)); },
+    setPlayer: (pin, id, d) => fs.setDoc(pref(pin, id), d),
+    updatePlayer: (pin, id, p) => fs.updateDoc(pref(pin, id), p),
+    async batchPlayers(pin, map) {
+      const entries = Object.entries(map);
+      try {
+        const b = fs.writeBatch(db);
+        for (const [id, p] of entries) b.update(pref(pin, id), p);
+        await b.commit();
+      } catch (e) {
+        await Promise.allSettled(entries.map(([id, p]) => fs.updateDoc(pref(pin, id), p)));
+      }
+    },
+    removePlayer: (pin, id) => fs.deleteDoc(pref(pin, id)),
+    watchPlayers(pin, cb) { return fs.onSnapshot(pcol(pin), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(opt) }))), e => console.error(e)); },
+    async deleteGame(pin) {
+      const s = await fs.getDocs(pcol(pin));
+      await Promise.allSettled(s.docs.map(d => fs.deleteDoc(d.ref)));
+      await fs.deleteDoc(gref(pin));
+    }
+  };
+}
+
+/* ================= estado ================= */
+let B = null;               // backend
+const S = { view: "home", quizzes: [], editId: null, resume: null };
+let H = null;               // partida (profe)
+let P = null;               // partida (estudiante)
+
+async function initBackend() {
+  const c = FIREBASE_CONFIG;
+  if (c.apiKey && c.projectId) {
+    try { B = await firebaseBackend(c); return; }
+    catch (e) { console.error(e); }
+  }
+  B = localBackend();
+  if (c.apiKey && c.projectId) setTimeout(() => toast("No pude conectar con Firebase. Estás en modo prueba."), 600);
+}
+
+/* ================= quizzes (guardados en este navegador) ================= */
+const SAMPLE = {
+  title: "Ejemplo: lectura musical",
+  questions: [
+    { question: "¿Cuántas líneas tiene el pentagrama?", options: ["3", "4", "5", "6"], correct: 3, seconds: 15 },
+    { question: "En un compás de 4/4, ¿cuántos tiempos dura una blanca?", options: ["1", "2", "3", "4"], correct: 2, seconds: 20 },
+    { question: "La redonda dura 4 tiempos en un compás de 4/4.", options: ["Verdadero", "Falso"], correct: 1, seconds: 15 },
+    { question: "¿Qué clave se usa normalmente para leer el trombón?", options: ["Clave de sol", "Clave de fa", "Clave de do en 1.ª", "Ninguna"], correct: 2, seconds: 20, points: 2000 }
+  ]
+};
+function normalizeQuiz(r) {
+  const qs = (Array.isArray(r.questions) ? r.questions : []).map(x => {
+    let o = (x.options || x.answers || []).map(v => String(v ?? "").slice(0, 80));
+    if (o.length < 2) o = ["Verdadero", "Falso"];
+    while (o.length < 4 && o.length > 2) o.push("");
+    o = o.slice(0, 4);
+    let c = Number(x.correct); c = Number.isFinite(c) ? c - 1 : 0;
+    if (c < 0 || c >= o.length) c = 0;
+    return {
+      id: uid(), t: String(x.question || x.q || "").slice(0, 200), o, c,
+      time: clamp(Number(x.seconds) || 20, 5, 240),
+      pts: Number(x.points) === 2000 ? 2000 : 1000,
+      img: typeof x.image === "string" && x.image.startsWith("data:image/") ? x.image : ""
+    };
+  });
+  return { id: uid(), title: String(r.title || "Quiz sin título").slice(0, 80), questions: qs };
+}
+const exportQuiz = z => ({
+  title: z.title,
+  questions: z.questions.map(q => ({ question: q.t, options: q.o, correct: q.c + 1, seconds: q.time, points: q.pts, ...(q.img ? { image: q.img } : {}) }))
+});
+const blankQ = () => ({ id: uid(), t: "", o: ["", "", "", ""], c: 0, time: 20, pts: 1000, img: "" });
+const blankTF = () => ({ id: uid(), t: "", o: ["Verdadero", "Falso"], c: 0, time: 15, pts: 1000, img: "" });
+function loadQuizzes() {
+  let q = LS.get("cq_quizzes", null);
+  if (!Array.isArray(q)) { q = [normalizeQuiz(SAMPLE)]; LS.set("cq_quizzes", q); }
+  S.quizzes = q;
+}
+let saveT;
+function saveQuizzes(now) {
+  clearTimeout(saveT);
+  const go = () => {
+    const ok = LS.set("cq_quizzes", S.quizzes);
+    const s = document.getElementById("saved");
+    if (s) s.textContent = ok ? "Guardado ✓" : "⚠ No hay espacio: quita imágenes";
+  };
+  if (now) go(); else saveT = setTimeout(go, 350);
+}
+const curQuiz = () => S.quizzes.find(z => z.id === S.editId);
+function prepare(z) {
+  const errs = [];
+  const qs = z.questions.map((q, i) => {
+    const idx = q.o.map((t, k) => k).filter(k => q.o[k].trim());
+    if (!q.t.trim() && !q.img) errs.push(`Pregunta ${i + 1}: falta el texto`);
+    if (idx.length < 2) errs.push(`Pregunta ${i + 1}: necesita al menos 2 respuestas`);
+    else if (!idx.includes(q.c)) errs.push(`Pregunta ${i + 1}: marca una respuesta correcta que no esté vacía`);
+    return { t: q.t.trim(), img: q.img || "", time: q.time, pts: q.pts, o: idx.map(k => q.o[k].trim()), c: idx.indexOf(q.c) };
+  });
+  if (!qs.length) errs.push("Agrega al menos una pregunta");
+  return { qs, errs };
+}
+
+/* ================= vistas: inicio / profe ================= */
+function viewHome() {
+  const pre = (new URLSearchParams(location.search).get("pin") || "").replace(/\D/g, "").slice(0, 6);
+  return `<div class="wrap">
+  <div class="logo">🎺<h1>Compás Quiz</h1><p>Juega y aprende música</p></div>
+  <div class="card">
+    <label class="lbl" for="pin">PIN del juego</label>
+    <input id="pin" class="inp big" inputmode="numeric" maxlength="6" placeholder="······" value="${esc(pre)}" autocomplete="off">
+    <label class="lbl" for="nick">Tu apodo (no pongas tu apellido)</label>
+    <input id="nick" class="inp" maxlength="16" placeholder="Ej: Trombón Veloz" value="${esc(LS.get("cq_nick", ""))}" autocomplete="off">
+    <button class="btn pri block" data-act="join">¡Entrar!</button>
+  </div>
+  <button class="link" data-act="teacher">Soy profe →</button>
+  <div class="center"><span class="badge">${B.mode === "firebase" ? "🟢 En línea" : "🟠 Modo prueba (sin Firebase)"}</span></div>
+  </div>`;
+}
+
+const RULES = `match /quizGames/{pin} {
+  allow read, write: if pin.matches('[0-9]{6}');
+  match /players/{pid} {
+    allow read, write: if pin.matches('[0-9]{6}');
+  }
+}`;
+
+function viewTeacher() {
+  const r = S.resume;
+  return `<div class="wrap wide">
+  <div class="top"><button class="btn ghost sm" data-act="home">← Inicio</button>
+    <span class="badge">${B.mode === "firebase" ? "🟢 Conectado a Firebase" : "🟠 Modo prueba (sin Firebase)"}</span></div>
+  <h2>Mis quizzes</h2>
+  ${r ? `<div class="banner">Tienes un juego en curso (PIN ${esc(r.pin)}).
+     <div class="row"><button class="btn sm" data-act="resume">Retomar</button><button class="btn sm" data-act="dropResume">Cerrarlo</button></div></div>` : ""}
+  ${B.mode === "local" ? `<div class="card"><b>Modo prueba.</b> Para probar: pulsa ▶ Jugar y abre esta misma página en otra pestaña como estudiante.
+    Para que los niños entren desde sus celulares, pega tu configuración de Firebase al inicio del archivo (busca <code>FIREBASE_CONFIG</code>).
+    <details><summary>Reglas de Firestore que hay que agregar</summary><pre>${esc(RULES)}</pre></details></div>` : ""}
+  ${S.quizzes.map(z => `<div class="card qc">
+    <h3>${esc(z.title)}</h3><div class="meta">${z.questions.length} pregunta${z.questions.length === 1 ? "" : "s"}</div>
+    <div class="row" style="margin:0">
+      <button class="btn pri" data-act="play" data-id="${z.id}">▶ Jugar</button>
+      <button class="btn" data-act="edit" data-id="${z.id}">✏️ Editar</button>
+      <button class="btn sm" data-act="dupQuiz" data-id="${z.id}">⧉ Duplicar</button>
+      <button class="btn sm" data-act="expOne" data-id="${z.id}">⬇ Exportar</button>
+      <button class="btn sm" data-act="delQuiz" data-id="${z.id}">🗑</button>
+    </div></div>`).join("") || `<div class="card">Aún no tienes quizzes. ¡Crea el primero!</div>`}
+  <div class="row"><button class="btn pri" data-act="newQuiz">＋ Nuevo quiz</button>
+    <button class="btn" data-act="import">Importar</button>
+    <button class="btn" data-act="expAll">Exportar todo</button></div>
+  </div>`;
+}
+
+const IMPORT_HELP = `{
+  "title": "Figuras rítmicas",
+  "questions": [
+    {
+      "question": "¿Cuántos tiempos dura una negra?",
+      "options": ["1", "2", "3", "4"],
+      "correct": 1,
+      "seconds": 20,
+      "points": 1000
+    }
+  ]
+}
+// "correct": número de la respuesta correcta (1 = la primera)
+// "options": de 2 a 4 respuestas (2 = verdadero/falso)
+// "seconds": tiempo para responder · "points": 1000 o 2000 (doble)`;
+
+function viewImport() {
+  return `<div class="wrap">
+  <div class="top"><button class="btn ghost sm" data-act="teacher">← Volver</button></div>
+  <h2>Importar quiz</h2>
+  <div class="card">
+    <p style="margin-top:0">Pega el quiz en formato JSON o elige un archivo.</p>
+    <textarea id="imptxt" class="inp" rows="9" placeholder='{"title":"Mi quiz","questions":[...]}'></textarea>
+    <div class="row"><label class="btn sm">📁 Elegir archivo<input id="impfile" type="file" accept=".json,application/json" hidden></label>
+      <button class="btn pri" data-act="doImport">Importar</button></div>
+    <details><summary>¿Qué formato uso?</summary><pre>${esc(IMPORT_HELP)}</pre>
+    <p class="hint">Tip: pídele a Claude «hazme un quiz de 10 preguntas sobre ___ en este formato» y pega el resultado aquí.</p></details>
+  </div></div>`;
+}
+
+/* ================= vista: editor ================= */
+const TIMES = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+function qCard(q, i, n) {
+  const times = [...new Set([...TIMES, q.time])].sort((a, b) => a - b);
+  const pts = [...new Set([1000, 2000, q.pts])].sort((a, b) => a - b);
+  return `<div class="card" data-qi="${i}">
+  <div class="qhead"><b>Pregunta ${i + 1}</b><span class="sp"></span>
+    <button class="ic" data-act="qUp" ${i === 0 ? "disabled" : ""} title="Subir">↑</button>
+    <button class="ic" data-act="qDown" ${i === n - 1 ? "disabled" : ""} title="Bajar">↓</button>
+    <button class="ic" data-act="qDup" title="Duplicar">⧉</button>
+    <button class="ic" data-act="qDel" title="Borrar">🗑</button></div>
+  <textarea class="inp" data-f="t" rows="2" maxlength="200" placeholder="Escribe la pregunta">${esc(q.t)}</textarea>
+  ${q.img
+    ? `<div class="imgbox"><img src="${esc(q.img)}" alt=""><button class="btn sm" data-act="qImgDel">Quitar imagen</button></div>`
+    : `<div class="row" style="margin:8px 0 0"><label class="btn sm">🖼 Agregar imagen (ej. un fragmento de partitura)<input type="file" accept="image/*" data-f="img" hidden></label></div>`}
+  <label class="lbl">Respuestas (marca la correcta)</label>
+  ${q.o.map((o, k) => `<div class="oe"><label class="radio o${k}"><input type="radio" name="c${i}" data-f="c" data-k="${k}" ${q.c === k ? "checked" : ""}>${shape(k)}</label>
+    <input class="inp" data-f="o" data-k="${k}" value="${esc(o)}" maxlength="80" placeholder="Respuesta ${k + 1}${k > 1 ? " (opcional)" : ""}"></div>`).join("")}
+  <div class="row"><label>⏱ <select class="sel" data-f="time">${times.map(t => `<option value="${t}" ${t === q.time ? "selected" : ""}>${t} s</option>`).join("")}</select></label>
+    <label>⭐ <select class="sel" data-f="pts">${pts.map(p => `<option value="${p}" ${p === q.pts ? "selected" : ""}>${p === 1000 ? "Puntos normales" : p === 2000 ? "Puntos dobles" : p + " pts"}</option>`).join("")}</select></label></div>
+  </div>`;
+}
+function viewEditor() {
+  const z = curQuiz(); if (!z) return viewTeacher();
+  return `<div class="wrap wide">
+  <div class="top"><button class="btn ghost sm" data-act="edDone">← Listo</button><span class="saved" id="saved">Guardado ✓</span></div>
+  <div class="card"><label class="lbl" for="qtitle">Título del quiz</label>
+    <input id="qtitle" class="inp" data-f="title" value="${esc(z.title)}" maxlength="80"></div>
+  ${z.questions.map((q, i) => qCard(q, i, z.questions.length)).join("")}
+  <div class="row"><button class="btn pri" data-act="addQ">＋ Pregunta</button><button class="btn" data-act="addTF">＋ Verdadero / Falso</button></div>
+  </div>`;
+}
+
+/* ================= vista: partida del profe ================= */
+const joinUrl = pin => location.href.split("#")[0].split("?")[0] + "?pin=" + pin;
+function lbRows(ps, n, withDelta) {
+  return ps.slice(0, n).map((p, i) => `<div><span class="n">${i + 1}</span><span class="nm">${esc(p.name)}</span>${withDelta && p.lastPts ? `<span class="d">+${p.lastPts}</span>` : ""}<b>${p.score || 0}</b></div>`).join("");
+}
+function viewHost() {
+  const g = H.game;
+  if (!g) return `<div class="wrap center"><p>Cargando…</p></div>`;
+  const ps = sortPlayers(H.players);
+  if (g.status === "lobby") {
+    const url = joinUrl(H.pin);
+    return `<div class="wrap wide center">
+    <div class="joinurl">Entra a <u>${esc(url.replace(/^https?:\/\//, ""))}</u> con el PIN</div>
+    <div class="pin">${esc(H.pin)}</div>
+    <div class="row center"><button class="btn sm" data-act="copyLink">Copiar enlace</button><button class="btn sm" data-act="shareWa">Enviar por WhatsApp</button></div>
+    <h2>${ps.length} jugador${ps.length === 1 ? "" : "es"}</h2>
+    <div class="hint" style="color:#fff;opacity:.7">Toca un nombre para sacarlo del juego</div>
+    <div class="chips">${ps.map(p => `<button class="chip" data-act="kick" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join("") || "<span style='opacity:.7'>Esperando jugadores…</span>"}</div>
+    <div class="row center"><button class="btn pri big" data-act="hostStart" ${ps.length ? "" : "disabled"}>Empezar</button><button class="btn ghost" data-act="hostClose">Cancelar</button></div>
+    </div>`;
+  }
+  if (g.status === "question") {
+    const q = g.q, ans = H.players.filter(p => p.q === g.qi && p.answer != null).length;
+    return `<div class="wrap wide">
+    <div class="qtop"><span class="pill">${g.qi + 1} / ${g.total}</span><div class="cd" id="cd">${q.time}</div><span class="pill" id="ansc">${ans} / ${H.players.length} respondieron</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="qtext">${esc(q.t)}</div>
+    ${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="">` : ""}
+    <div class="opts host">${q.o.map((o, k) => `<div class="opt o${k}">${shape(k)}<span>${esc(o)}</span></div>`).join("")}</div>
+    <div class="row center"><button class="btn" data-act="hostSkip">Terminar pregunta</button></div>
+    </div>`;
+  }
+  if (g.status === "reveal") {
+    const q = g.q, counts = g.counts || [], last = g.qi + 1 >= g.total;
+    return `<div class="wrap wide">
+    <div class="qtop"><span class="pill">${g.qi + 1} / ${g.total}</span></div>
+    <div class="qtext" style="font-size:clamp(20px,3vw,30px)">${esc(q.t)}</div>
+    <div class="opts host">${q.o.map((o, k) => `<div class="opt o${k} ${k === g.correct ? "ok" : "dim"}">${shape(k)}<span>${esc(o)}</span><span class="cnt">${counts[k] || 0}</span></div>`).join("")}</div>
+    <h3 style="margin:18px 0 0">Los mejores</h3>
+    <div class="lb">${lbRows(ps, 5, true) || "<div>Nadie jugó</div>"}</div>
+    <div class="row center"><button class="btn pri big" data-act="hostNext">${last ? "Ver podio 🏆" : "Siguiente →"}</button></div>
+    </div>`;
+  }
+  const top = ps.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
+  const medal = ["🥇", "🥈", "🥉"];
+  return `<div class="wrap wide center">
+  <h1>🏆 ¡Podio final!</h1>
+  <div class="pod">${order.map(i => `<div class="col p${i + 1}"><div class="nm">${medal[i]} ${esc(top[i].name)}</div><div class="blk">${top[i].score || 0}<small>${top[i].correct || 0}/${g.total} aciertos</small></div></div>`).join("")}</div>
+  ${ps.length > 3 ? `<div class="lb" style="text-align:left">${ps.slice(3).map((p, i) => `<div><span class="n">${i + 4}</span><span class="nm">${esc(p.name)}</span><b>${p.score || 0}</b></div>`).join("")}</div>` : ""}
+  <div class="row center"><button class="btn" data-act="hostCsv">⬇ Descargar resultados</button><button class="btn pri" data-act="hostClose">Cerrar juego</button></div>
+  </div>`;
+}
+
+/* ================= vista: estudiante ================= */
+function viewPlayer() {
+  const g = P.game, me = P.me;
+  if (!g || !me) return `<div class="wrap center"><div class="em">🎺</div><p>Conectando…</p></div>`;
+  const ps = sortPlayers(P.players);
+  const rank = ps.findIndex(p => p.id === P.pid) + 1;
+  if (g.status === "lobby") {
+    return `<div class="wrap center"><div class="em" style="margin-top:40px">🎺</div><h2>¡Estás dentro, ${esc(me.name)}!</h2>
+    <p>Mira la pantalla del profe. Ya casi empezamos.</p><span class="pill">${ps.length} jugador${ps.length === 1 ? "" : "es"}</span>
+    <button class="link" data-act="leave">Salir</button></div>`;
+  }
+  if (g.status === "question") {
+    const q = g.q;
+    const mine = P.localAns && P.localAns.qi === g.qi ? P.localAns.i : (me.q === g.qi && me.answer != null ? me.answer : null);
+    P.shownAnswered = mine != null;
+    const head = `<div class="qtop"><span class="pill">${g.qi + 1}/${g.total}</span><div class="cd sm" id="cd">${q.time}</div></div><div class="bar"><i id="bar"></i></div>`;
+    if (mine != null) {
+      return `<div class="wrap">${head}
+      <div class="opts" style="grid-template-columns:1fr"><div class="opt o${mine}">${shape(mine)}<span>${esc(q.o[mine] ?? "")}</span></div></div>
+      <div class="center"><div class="em">✉️</div><h2>¡Respuesta enviada!</h2><p>Esperando a los demás…</p></div></div>`;
+    }
+    return `<div class="wrap">${head}
+    <div class="qtext sm">${esc(q.t)}</div>
+    ${q.img ? `<img class="qimg" src="${esc(q.img)}" alt="">` : ""}
+    <div class="opts">${q.o.map((o, k) => `<button class="opt o${k}" data-act="ans" data-i="${k}">${shape(k)}<span>${esc(o)}</span></button>`).join("")}</div></div>`;
+  }
+  if (g.status === "reveal") {
+    if (me.lastQ !== g.qi) return `<div class="wrap center"><div class="em" style="margin-top:40px">⏳</div><h2>Calculando…</h2></div>`;
+    const ok = me.lastOk, cls = ok === true ? "good" : ok === false ? "bad" : "none";
+    return `<div class="wrap"><div class="resbox ${cls}">
+    <div class="em">${ok === true ? "✅" : ok === false ? "❌" : "⏰"}</div>
+    <h2>${ok === true ? "¡Correcto!" : ok === false ? "Casi…" : "Se acabó el tiempo"}</h2>
+    ${ok === true ? `<div class="pts">+${me.lastPts || 0}</div>` : `<p>Respuesta correcta: <b>${esc(g.q.o[g.correct] ?? "")}</b></p>`}
+    ${(me.streak || 0) >= 2 ? `<div>🔥 ${me.streak} seguidas</div>` : ""}
+    <div class="score">${me.score || 0} puntos · Puesto ${rank} de ${ps.length}</div></div>
+    <p class="center" style="opacity:.8">Mira la pantalla del profe</p></div>`;
+  }
+  const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🎉";
+  return `<div class="wrap center"><div class="em" style="margin-top:30px">${medal}</div><h2>¡Terminó el juego!</h2>
+  <div class="card"><div style="font-size:15px;color:var(--mut)">Quedaste en el puesto</div><div style="font-size:56px;font-weight:900">${rank}</div>
+  <div style="font-weight:800">${me.score || 0} puntos · ${me.correct || 0}/${g.total} aciertos</div></div>
+  <button class="btn pri" data-act="leave">Salir</button></div>`;
+}
+
+/* ================= render / navegación ================= */
+function render() {
+  const v = S.view;
+  $("#app").innerHTML = v === "home" ? viewHome() : v === "teacher" ? viewTeacher() : v === "editor" ? viewEditor()
+    : v === "import" ? viewImport() : v === "host" ? viewHost() : viewPlayer();
+}
+function go(v) { S.view = v; render(); window.scrollTo(0, 0); if (v === "teacher") checkResume(); }
+const keepScroll = fn => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+
+async function checkResume() {
+  const h = LS.get("cq_host", null);
+  S.resume = null;
+  if (h && h.pin) {
+    try { const g = await B.getGame(h.pin); if (g && g.status !== "final") S.resume = h; else LS.set("cq_host", null); } catch {}
+  }
+  if (S.view === "teacher") render();
+}
+
+/* ================= lógica: profe ================= */
+function stopAll() {
+  if (H) { H.unsubs.forEach(u => u()); H = null; }
+  if (P) { P.unsubs.forEach(u => u()); P = null; }
+}
+async function hostGame(id) {
+  const z = S.quizzes.find(x => x.id === id); if (!z) return;
+  const { qs, errs } = prepare(z);
+  if (errs.length) { alert("Arregla esto antes de jugar:\n\n" + errs.slice(0, 6).join("\n")); return; }
+  try {
+    let pin;
+    for (let i = 0; i < 8; i++) { const p = String(100000 + Math.floor(Math.random() * 900000)); if (!(await B.getGame(p))) { pin = p; break; } }
+    if (!pin) throw new Error("pin");
+    await B.createGame(pin, { status: "lobby", title: z.title, total: qs.length, qi: -1, q: null, correct: null, counts: null, startedAt: null, created: B.now() });
+    LS.set("cq_host", { pin, quizId: z.id });
+    openHost(pin, qs);
+  } catch (e) { console.error(e); toast("No pude crear el juego. Revisa Firebase y las reglas."); }
+}
+function openHost(pin, qs) {
+  stopAll();
+  H = { pin, qs, game: null, players: [], unsubs: [], qEnd: 0, qiTimer: -9, endedQi: -9 };
+  H.unsubs.push(B.watchGame(pin, g => {
+    if (!H) return;
+    if (!g) { toast("El juego se cerró"); leaveHost(); return; }
+    H.game = g; if (S.view === "host") render();
+  }));
+  H.unsubs.push(B.watchPlayers(pin, ps => { if (!H) return; H.players = ps; onHostPlayers(); }));
+  try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch {}
+  S.view = "host"; render(); window.scrollTo(0, 0);
+}
+function onHostPlayers() {
+  const g = H.game; if (!g) return;
+  if (g.status === "question") {
+    const ans = H.players.filter(p => p.q === g.qi && p.answer != null).length;
+    const el = document.getElementById("ansc");
+    if (el) el.textContent = `${ans} / ${H.players.length} respondieron`;
+    if (H.players.length && ans >= H.players.length) setTimeout(() => endQuestion(g.qi), 600);
+  } else if (S.view === "host") render();
+}
+async function startQuestion(i) {
+  const q = H.qs[i];
+  H.qEnd = performance.now() + q.time * 1000; H.qiTimer = i;
+  try {
+    await B.updateGame(H.pin, { status: "question", qi: i, q: { t: q.t, o: q.o, img: q.img, time: q.time }, correct: null, counts: null, startedAt: B.now() });
+  } catch (e) { console.error(e); toast("No se pudo pasar a la siguiente pregunta"); }
+}
+async function endQuestion(qi) {
+  if (!H || !H.game || H.game.status !== "question" || H.game.qi !== qi || H.endedQi === qi) return;
+  H.endedQi = qi;
+  const g = H.game, q = H.qs[qi], start = toMs(g.startedAt), counts = q.o.map(() => 0), map = {};
+  for (const p of H.players) {
+    const answered = p.q === qi && p.answer != null;
+    let pts = 0, ok = false;
+    if (answered) {
+      if (counts[p.answer] !== undefined) counts[p.answer]++;
+      ok = p.answer === q.c;
+      if (ok) {
+        const lim = q.time * 1000, el = clamp(toMs(p.at) - start, 0, lim);
+        pts = Math.round(q.pts * (1 - (el / lim) / 2));
+      }
+    }
+    map[p.id] = { score: (p.score || 0) + pts, correct: (p.correct || 0) + (ok ? 1 : 0), streak: ok ? (p.streak || 0) + 1 : 0, lastPts: pts, lastOk: answered ? ok : null, lastQ: qi };
+  }
+  try {
+    await B.batchPlayers(H.pin, map);
+    await B.updateGame(H.pin, { status: "reveal", correct: q.c, counts });
+  } catch (e) { console.error(e); H.endedQi = -9; toast("No se pudo cerrar la pregunta"); }
+}
+function leaveHost() {
+  stopAll(); LS.set("cq_host", null); go("teacher");
+}
+function csvCell(c) {
+  let s = String(c); if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+/* ================= lógica: estudiante ================= */
+function openPlayer(pin, pid, name) {
+  stopAll();
+  P = { pin, pid, name, game: null, players: [], me: null, seen: false, unsubs: [], lastQi: -9, recvAt: 0, localAns: null, shownAnswered: false };
+  P.unsubs.push(B.watchGame(pin, g => {
+    if (!P) return;
+    if (!g) { toast("El profe cerró el juego"); leavePlayer(); return; }
+    if (g.status === "question" && P.lastQi !== g.qi) { P.lastQi = g.qi; P.recvAt = performance.now(); P.localAns = null; }
+    P.game = g; if (S.view === "player") render();
+  }));
+  P.unsubs.push(B.watchPlayers(pin, ps => {
+    if (!P) return;
+    P.players = ps;
+    const me = ps.find(p => p.id === pid);
+    if (!me) { toast(P.seen ? "El profe te sacó del juego" : "Ya no estás en ese juego"); leavePlayer(); return; }
+    P.seen = true; P.me = me;
+    const g = P.game; if (!g) { render(); return; }
+    if (g.status !== "question") { render(); return; }
+    const answered = P.localAns ? P.localAns.qi === g.qi : (me.q === g.qi && me.answer != null);
+    if (answered !== P.shownAnswered) render();
+  }));
+  S.view = "player"; render(); window.scrollTo(0, 0);
+}
+function leavePlayer() {
+  stopAll(); SS.set("cq_session", null); history.replaceState(null, "", location.pathname); go("home");
+}
+
+/* ================= temporizador ================= */
+function tick() {
+  const cd = document.getElementById("cd"), bar = document.getElementById("bar");
+  if (S.view === "host" && H && H.game && H.game.status === "question") {
+    const g = H.game;
+    if (H.qiTimer !== g.qi) {
+      H.qiTimer = g.qi;
+      const used = Math.max(0, Date.now() - toMs(g.startedAt));
+      H.qEnd = performance.now() + Math.max(0, g.q.time * 1000 - used);
+    }
+    const rem = Math.max(0, (H.qEnd - performance.now()) / 1000);
+    if (cd) cd.textContent = Math.ceil(rem);
+    if (bar) bar.style.width = (rem / g.q.time * 100) + "%";
+    if (rem <= 0) endQuestion(g.qi);
+  } else if (S.view === "player" && P && P.game && P.game.status === "question") {
+    const t = P.game.q.time, rem = Math.max(0, t - (performance.now() - P.recvAt) / 1000);
+    if (cd) cd.textContent = Math.ceil(rem);
+    if (bar) bar.style.width = (rem / t * 100) + "%";
+  }
+}
+setInterval(tick, 150);
+
+/* ================= acciones (clics) ================= */
+const qIdx = b => Number(b.closest("[data-qi]").dataset.qi);
+const actions = {
+  home() { stopAll(); go("home"); },
+  teacher() { go("teacher"); },
+  async join() {
+    const pin = ($("#pin").value || "").replace(/\D/g, "");
+    const name = ($("#nick").value || "").trim().replace(/\s+/g, " ").slice(0, 16);
+    if (pin.length !== 6) return toast("El PIN tiene 6 números");
+    if (!name) return toast("Escribe tu apodo");
+    LS.set("cq_nick", name);
+    try {
+      const g = await B.getGame(pin);
+      if (!g) return toast("No encuentro ese juego. Revisa el PIN");
+      if (g.status === "final") return toast("Ese juego ya terminó");
+      const pid = uid();
+      await B.setPlayer(pin, pid, { name, score: 0, correct: 0, streak: 0, answer: null, q: -1, at: null, lastPts: 0, lastOk: null, lastQ: -1, joined: B.now() });
+      SS.set("cq_session", { pin, pid, name });
+      openPlayer(pin, pid, name);
+    } catch (e) { console.error(e); toast("No pude entrar. Intenta otra vez"); }
+  },
+  async ans(b) {
+    const g = P && P.game; if (!g || g.status !== "question") return;
+    if (P.localAns && P.localAns.qi === g.qi) return;
+    if (P.me && P.me.q === g.qi && P.me.answer != null) return;
+    const i = Number(b.dataset.i);
+    P.localAns = { qi: g.qi, i }; render();
+    try { await B.updatePlayer(P.pin, P.pid, { answer: i, q: g.qi, at: B.now() }); }
+    catch (e) { console.error(e); if (P) { P.localAns = null; render(); } toast("No se envió. Intenta otra vez"); }
+  },
+  leave() { const pin = P && P.pin, pid = P && P.pid; if (pin) B.removePlayer(pin, pid).catch(() => {}); leavePlayer(); },
+
+  /* quizzes */
+  newQuiz() { const z = { id: uid(), title: "Nuevo quiz", questions: [blankQ()] }; S.quizzes.unshift(z); saveQuizzes(true); S.editId = z.id; go("editor"); },
+  edit(b) { S.editId = b.dataset.id; go("editor"); },
+  dupQuiz(b) {
+    const z = S.quizzes.find(x => x.id === b.dataset.id); if (!z) return;
+    const c = JSON.parse(JSON.stringify(z)); c.id = uid(); c.title += " (copia)"; c.questions.forEach(q => { q.id = uid(); });
+    S.quizzes.splice(S.quizzes.indexOf(z) + 1, 0, c); saveQuizzes(true); render();
+  },
+  delQuiz(b) {
+    const z = S.quizzes.find(x => x.id === b.dataset.id); if (!z) return;
+    if (!confirm(`¿Borrar «${z.title}»? No se puede deshacer.`)) return;
+    S.quizzes = S.quizzes.filter(x => x !== z); saveQuizzes(true); render();
+  },
+  expOne(b) { const z = S.quizzes.find(x => x.id === b.dataset.id); if (z) download(`compas-quiz-${slug(z.title)}.json`, JSON.stringify(exportQuiz(z), null, 2), "application/json"); },
+  expAll() { download("compas-quiz-todos.json", JSON.stringify({ quizzes: S.quizzes.map(exportQuiz) }, null, 2), "application/json"); },
+  import() { go("import"); },
+  doImport() {
+    const raw = ($("#imptxt").value || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    if (!raw) return toast("Pega el JSON o elige un archivo");
+    try {
+      const d = JSON.parse(raw);
+      const list = Array.isArray(d) ? d : Array.isArray(d.quizzes) ? d.quizzes : [d];
+      const added = list.filter(x => x && Array.isArray(x.questions)).map(normalizeQuiz);
+      if (!added.length) throw new Error("vacío");
+      S.quizzes.unshift(...added); saveQuizzes(true);
+      toast(`Importé ${added.length} quiz${added.length === 1 ? "" : "zes"} ✓`); go("teacher");
+    } catch (e) { toast("No entendí ese JSON. Revisa el formato."); }
+  },
+  play(b) { hostGame(b.dataset.id); },
+  async resume() {
+    const h = S.resume; if (!h) return;
+    const z = S.quizzes.find(x => x.id === h.quizId);
+    if (!z) { toast("Ese quiz ya no existe"); return actions.dropResume(); }
+    openHost(h.pin, prepare(z).qs);
+  },
+  async dropResume() { const h = S.resume; if (h) { try { await B.deleteGame(h.pin); } catch {} } LS.set("cq_host", null); S.resume = null; render(); },
+
+  /* editor */
+  edDone() { saveQuizzes(true); go("teacher"); },
+  addQ() { curQuiz().questions.push(blankQ()); saveQuizzes(true); render(); window.scrollTo(0, document.body.scrollHeight); },
+  addTF() { curQuiz().questions.push(blankTF()); saveQuizzes(true); render(); window.scrollTo(0, document.body.scrollHeight); },
+  qUp(b) { const a = curQuiz().questions, i = qIdx(b); if (i > 0) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; saveQuizzes(true); keepScroll(render); } },
+  qDown(b) { const a = curQuiz().questions, i = qIdx(b); if (i < a.length - 1) { [a[i + 1], a[i]] = [a[i], a[i + 1]]; saveQuizzes(true); keepScroll(render); } },
+  qDup(b) { const a = curQuiz().questions, i = qIdx(b); a.splice(i + 1, 0, { ...a[i], o: [...a[i].o], id: uid() }); saveQuizzes(true); keepScroll(render); },
+  qDel(b) {
+    const a = curQuiz().questions, i = qIdx(b);
+    if ((a[i].t || a[i].o.some(x => x)) && !confirm("¿Borrar esta pregunta?")) return;
+    a.splice(i, 1); saveQuizzes(true); keepScroll(render);
+  },
+  qImgDel(b) { curQuiz().questions[qIdx(b)].img = ""; saveQuizzes(true); keepScroll(render); },
+
+  /* partida del profe */
+  copyLink() { navigator.clipboard.writeText(joinUrl(H.pin)).then(() => toast("Enlace copiado ✓"), () => toast("No pude copiar")); },
+  shareWa() { window.open("https://wa.me/?text=" + encodeURIComponent(`Únete a mi quiz en Compás Quiz 🎺\nPIN: ${H.pin}\n${joinUrl(H.pin)}`), "_blank"); },
+  kick(b) { B.removePlayer(H.pin, b.dataset.id).catch(() => toast("No pude sacarlo")); },
+  hostStart() { startQuestion(0); },
+  hostSkip() { if (H && H.game) endQuestion(H.game.qi); },
+  async hostNext() {
+    const g = H.game;
+    if (g.qi + 1 < g.total) startQuestion(g.qi + 1);
+    else { try { await B.updateGame(H.pin, { status: "final" }); } catch { toast("No se pudo terminar"); } }
+  },
+  hostCsv() {
+    const ps = sortPlayers(H.players), rows = [["Puesto", "Apodo", "Puntos", "Aciertos", "Preguntas"]];
+    ps.forEach((p, i) => rows.push([i + 1, p.name, p.score || 0, p.correct || 0, H.game.total]));
+    download(`resultados-${slug(H.game.title || "quiz")}.csv`, "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\n"), "text/csv");
+  },
+  async hostClose() {
+    const g = H && H.game;
+    if (g && g.status !== "final" && g.status !== "lobby" && !confirm("¿Cerrar el juego ahora? Se perderán los puntajes.")) return;
+    const pin = H && H.pin;
+    try { if (pin) await B.deleteGame(pin); } catch (e) { console.error(e); }
+    leaveHost();
+  }
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const f = actions[b.dataset.act]; if (f) f(b, e);
+});
+
+/* edición de preguntas: guarda mientras escribes */
+function queueSave() { const s = document.getElementById("saved"); if (s) s.textContent = "Guardando…"; saveQuizzes(); }
+function onEdit(t, isChange) {
+  if (S.view !== "editor") return;
+  const z = curQuiz(); if (!z || !t.dataset) return;
+  const f = t.dataset.f; if (!f) return;
+  if (f === "title") { z.title = t.value; return queueSave(); }
+  const card = t.closest("[data-qi]"); if (!card) return;
+  const q = z.questions[Number(card.dataset.qi)]; if (!q) return;
+  const k = Number(t.dataset.k);
+  if (f === "t") q.t = t.value;
+  else if (f === "o") q.o[k] = t.value;
+  else if (f === "c" && isChange) q.c = k;
+  else if (f === "time" && isChange) q.time = Number(t.value);
+  else if (f === "pts" && isChange) q.pts = Number(t.value);
+  else if (f === "img" && isChange) {
+    const file = t.files && t.files[0]; if (!file) return;
+    fileToDataURL(file).then(d => { q.img = d; saveQuizzes(true); keepScroll(render); }).catch(() => toast("No pude leer esa imagen"));
+    return;
+  } else return;
+  queueSave();
+}
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "pin") t.value = t.value.replace(/\D/g, "").slice(0, 6);
+  onEdit(t, false);
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "impfile" && t.files[0]) { t.files[0].text().then(x => { $("#imptxt").value = x; }); return; }
+  onEdit(t, true);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.target.id === "pin" || e.target.id === "nick")) actions.join();
+});
+
+/* ================= arranque ================= */
+(async function boot() {
+  loadQuizzes();
+  await initBackend();
+  const s = SS.get("cq_session", null);
+  if (s && s.pin) {
+    try {
+      const g = await B.getGame(s.pin);
+      if (g && g.status !== "final") { openPlayer(s.pin, s.pid, s.name); return; }
+    } catch {}
+    SS.set("cq_session", null);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
